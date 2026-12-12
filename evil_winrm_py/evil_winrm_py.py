@@ -442,7 +442,10 @@ def show_menu() -> None:
             "(e.g. Get-Service | Select-Object -First 5).\n"
         )
     else:
-        print("Note: Use absolute paths for upload/download for reliability.\n")
+        print(
+            "Note: Relative paths for upload/download resolve against the current "
+            "remote directory; use absolute paths for UNC/network shares.\n"
+        )
 
 
 def get_directory_and_partial_name(text: str, sep: str) -> tuple[str, str]:

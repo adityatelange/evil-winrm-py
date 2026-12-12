@@ -171,8 +171,8 @@ evil-winrm-py -i 192.168.1.100 -u Administrator -p P@ssw0rd --ssl
 ```bash
 Menu:
 [+] services                                                - Show the running services (except system services)
-[+] upload <local_path> <remote_path>                       - Upload a file
-[+] download <remote_path> <local_path>                     - Download a file
+[+] upload <local_path> [remote_path]                       - Upload a file (defaults to current directory if remote_path omitted)
+[+] download <remote_path> [local_path]                     - Download a file (defaults to current directory if local_path omitted)
 [+] loadps <local_path>.ps1                                 - Load PowerShell functions from a local script
 [+] runps <local_path>.ps1                                  - Run a local PowerShell script on the remote host
 [+] loaddll <local_path>.dll                                - Load a local DLL (in-memory) as a module on the remote host
@@ -180,7 +180,7 @@ Menu:
 [+] menu                                                    - Show this menu
 [+] clear, cls                                              - Clear the screen
 [+] exit                                                    - Exit the shell
-Note: Use absolute paths for upload/download for reliability.
+Note: Relative paths for upload/download resolve against the current remote directory; use absolute paths for UNC/network shares.
 ```
 
 ### MCP Server Mode
