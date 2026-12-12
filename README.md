@@ -123,7 +123,8 @@ usage: evil-winrm-py [-h] [-i IP] [-u USER] [-p PASSWORD] [-H HASH] [-c CONFIGUR
                      [--priv-key-pem PRIV_KEY_PEM] [--cert-pem CERT_PEM] [--uri URI] [--ua UA]
                      [--port PORT] [--spn-prefix SPN_PREFIX] [--spn-hostname SPN_HOSTNAME] [-k]
                      [--no-pass] [--ssl] [--log] [--debug] [--no-colors] [--no-banner]
-                     [--version] [--mcp] [--mcp-port MCP_PORT] [--mcp-host MCP_HOST]
+                     [--completions {bash,zsh}] [--version] [--mcp] [--mcp-port MCP_PORT]
+                     [--mcp-host MCP_HOST]
 
 options:
   -h, --help            show this help message and exit
@@ -151,6 +152,8 @@ options:
   --debug               enable debug logging
   --no-colors           disable colors
   --no-banner           do not print the startup banner
+  --completions {bash,zsh}
+                        print a shell completion script for bash or zsh and exit
   --version             show version
   --mcp                 start MCP server in streamable HTTP mode
   --mcp-port MCP_PORT   port for MCP streamable HTTP mode (default 8000)

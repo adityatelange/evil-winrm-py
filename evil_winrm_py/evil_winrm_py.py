@@ -1838,6 +1838,76 @@ def print_banner() -> None:
     )
 
 
+# The command names the console_scripts entry points install (see setup.py);
+# completions are registered for both so Tab works whichever the user types.
+COMPLETION_COMMANDS = ("evil-winrm-py", "ewp")
+
+
+def generate_completion(parser: argparse.ArgumentParser, shell: str) -> str:
+    """Return a bash or zsh completion script for the given parser.
+
+    The option names are read from the live parser, so the script always
+    matches the flags actually available in this build (e.g. the Kerberos and
+    MCP flags appear only when their optional dependencies are installed). This
+    completes option names; arguments fall back to the shell's default (file)
+    completion.
+    """
+    # Collect every option string (-i, --ip, ...) except the completions flag
+    # itself, which is not useful to re-complete.
+    options = []
+    for action in parser._actions:
+        for opt in action.option_strings:
+            if opt != "--completions":
+                options.append(opt)
+    options = sorted(set(options))
+    words = " ".join(options)
+
+    if shell == "bash":
+        names = " ".join(COMPLETION_COMMANDS)
+        return (
+            "# bash completion for evil-winrm-py\n"
+            "_evil_winrm_py() {\n"
+            '    local cur="${COMP_WORDS[COMP_CWORD]}"\n'
+            f'    local opts="{words}"\n'
+            '    if [[ "$cur" == -* ]]; then\n'
+            '        COMPREPLY=( $(compgen -W "$opts" -- "$cur") )\n'
+            "        return 0\n"
+            "    fi\n"
+            "    COMPREPLY=( $(compgen -f -- \"$cur\") )\n"
+            "    return 0\n"
+            "}\n"
+            f"complete -F _evil_winrm_py {names}\n"
+        )
+    else:  # zsh
+        # One _arguments spec line per option, with its help text as the
+        # description shown in the completion menu.
+        spec_lines = []
+        for action in parser._actions:
+            if not action.option_strings or "--completions" in action.option_strings:
+                continue
+            desc = (action.help or "").replace("'", "'\\''").replace(":", " ")
+            takes_value = action.nargs != 0 and not isinstance(
+                action, (argparse._StoreTrueAction, argparse._StoreFalseAction)
+            ) and action.const is None
+            for opt in action.option_strings:
+                if takes_value:
+                    spec_lines.append(f"        '{opt}=[{desc}]:value:'")
+                else:
+                    spec_lines.append(f"        '{opt}[{desc}]'")
+        specs = " \\\n".join(spec_lines)
+        names = " ".join(COMPLETION_COMMANDS)
+        return (
+            "#compdef {names}\n"
+            "# zsh completion for evil-winrm-py\n"
+            "_evil_winrm_py() {{\n"
+            "    _arguments \\\n"
+            "{specs} \\\n"
+            "        '*:file:_files'\n"
+            "}}\n"
+            "compdef _evil_winrm_py {names}\n"
+        ).format(names=names, specs=specs)
+
+
 def main():
     parser = argparse.ArgumentParser(
         epilog="For more information about this project, visit https://github.com/adityatelange/evil-winrm-py"
@@ -1900,6 +1970,11 @@ def main():
         "--no-banner", action="store_true", help="do not print the startup banner"
     )
     parser.add_argument(
+        "--completions",
+        choices=["bash", "zsh"],
+        help="print a shell completion script for bash or zsh and exit",
+    )
+    parser.add_argument(
         "--version", action="version", version=__version__, help="show version"
     )
     if is_mcp_available:
@@ -1921,6 +1996,12 @@ def main():
         )
 
     args = parser.parse_args()
+
+    # Print the requested completion script and exit before any connection
+    # logic, so it works without -i/--ip and does not print the banner.
+    if args.completions:
+        print(generate_completion(parser, args.completions))
+        return 0
 
     if is_mcp_available:
         if args.mcp:

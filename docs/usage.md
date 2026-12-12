@@ -365,3 +365,42 @@ evil-winrm-py -i <IP> -u <USERNAME> -p <PASSWORD> --no-banner
 ```bash
 evil-winrm-py -i <IP> -u <USERNAME> --no-pass
 ```
+
+### Shell Completions
+
+`evil-winrm-py` can print a tab-completion script for `bash` or `zsh` with the `--completions` option. The script completes option names (e.g. `--ssl`, `--configuration-name`) for both the `evil-winrm-py` and `ewp` commands, and is generated from the flags available in your install (so Kerberos and MCP options appear only when their optional dependencies are present).
+
+#### Bash
+
+System-wide (requires `sudo`):
+
+```bash
+evil-winrm-py --completions bash | sudo tee /etc/bash_completion.d/evil-winrm-py
+```
+
+Per-user (no `sudo`):
+
+```bash
+evil-winrm-py --completions bash > ~/.evil-winrm-py-completion.bash
+echo 'source ~/.evil-winrm-py-completion.bash' >> ~/.bashrc
+```
+
+Open a new terminal (or run `source ~/.bashrc`) to activate it.
+
+#### Zsh
+
+Zsh loads completions from a directory on its `$fpath`, in a file named `_evil-winrm-py`:
+
+```bash
+mkdir -p ~/.zsh/completions
+evil-winrm-py --completions zsh > ~/.zsh/completions/_evil-winrm-py
+```
+
+Then ensure this directory is on `$fpath` before `compinit` runs by adding the following to `~/.zshrc`:
+
+```bash
+fpath=(~/.zsh/completions $fpath)
+autoload -U compinit && compinit
+```
+
+Restart zsh to activate it. The zsh completions also show each option's description in the completion menu.
