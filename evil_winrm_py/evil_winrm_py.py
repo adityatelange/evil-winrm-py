@@ -176,24 +176,38 @@ def tokenize_ps_line(line: str) -> list[str]:
     """
     Splits a command line into tokens on whitespace, emitting unquoted '|'
     and ';' as their own separator tokens. A single- or double-quoted span
-    becomes one token with its quotes stripped; the only recognized escape
-    is the closing quote itself.
+    becomes one token with its quotes stripped (an empty quoted span yields an
+    empty-string token), and a doubled quote inside a span of the same kind is
+    a literal quote (PowerShell style, e.g. 'it''s' -> it's).
     """
     tokens = []
     current = []
+    started = False  # whether a token is in progress (so "" still emits a token)
     i, n = 0, len(line)
 
     def flush():
-        if current:
+        nonlocal started
+        if started:
             tokens.append("".join(current))
             current.clear()
+            started = False
 
     while i < n:
         ch = line[i]
         if ch in ("'", '"'):
             quote = ch
+            started = True  # even an empty quoted span yields a token
             j = i + 1
-            while j < n and line[j] != quote:
+            while j < n:
+                if line[j] == quote:
+                    # A doubled quote inside the span is a literal quote char,
+                    # matching PowerShell (e.g. 'it''s' -> it's); otherwise the
+                    # quote closes the span.
+                    if j + 1 < n and line[j + 1] == quote:
+                        current.append(quote)
+                        j += 2
+                        continue
+                    break
                 current.append(line[j])
                 j += 1
             i = j + 1
@@ -207,6 +221,7 @@ def tokenize_ps_line(line: str) -> list[str]:
             tokens.append(ch)
             i += 1
             continue
+        started = True
         current.append(ch)
         i += 1
     flush()
