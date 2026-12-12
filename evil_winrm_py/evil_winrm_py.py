@@ -278,12 +278,17 @@ def build_cmdlet_pipeline(ps: PowerShell, command: str) -> bool:
     if not statements:
         return False
 
+    added = False
     for statement_index, stages in enumerate(statements):
         if statement_index > 0:
             ps.add_statement()
         for stage_tokens in stages:
             cmdlet, *arg_tokens = stage_tokens
+            if not cmdlet:
+                # An empty token (e.g. a bare '' command) is not a cmdlet name.
+                continue
             ps.add_cmdlet(cmdlet)
+            added = True
             i, n = 0, len(arg_tokens)
             while i < n:
                 tok = arg_tokens[i]
@@ -300,7 +305,7 @@ def build_cmdlet_pipeline(ps: PowerShell, command: str) -> bool:
                 else:
                     ps.add_argument(tok)
                     i += 1
-    return True
+    return added
 
 
 def detect_jea_language_mode(r_pool: RunspacePool) -> str | None:
