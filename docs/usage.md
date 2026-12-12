@@ -127,6 +127,25 @@ If the target server is using a non-standard port for WinRM, you can specify the
 evil-winrm-py -i <IP> -u <USERNAME> -p <PASSWORD> --port <PORT>
 ```
 
+### Pivoting Through a Proxy (SOCKS5 / HTTP)
+
+evil-winrm-py has no built-in proxy flag, and does not need one. Because it runs under a dynamically-linked Python interpreter (unlike a static Go/Rust binary, where `LD_PRELOAD` has no effect), you can route all of its traffic through an existing SOCKS5 or HTTP proxy with [`proxychains`](https://github.com/rofl0r/proxychains-ng) — useful for pivoting through a compromised host.
+
+Point `proxychains` at your proxy in its config (e.g. `/etc/proxychains4.conf`):
+
+```conf
+[ProxyList]
+socks5  127.0.0.1 1080
+```
+
+Then prefix the command:
+
+```bash
+proxychains4 evil-winrm-py -i <IP> -u <USERNAME> -p <PASSWORD>
+```
+
+This wraps the interpreter's sockets, so the WinRM connection (and message sealing) is tunnelled through the proxy unchanged. SOCKS5 authentication is supported through the `proxychains` config file. On Windows hosts, use a SOCKS-aware wrapper such as [Proxifier](https://www.proxifier.com/) instead of `proxychains`.
+
 ### Connecting to a JEA Endpoint (Just Enough Administration)
 
 If the target server exposes a [JEA](https://learn.microsoft.com/en-us/powershell/scripting/learn/remoting/jea/overview) session configuration instead of (or in addition to) the default `Microsoft.PowerShell` endpoint, you can connect to it by name using the `--configuration-name` (or `-c`) option.
