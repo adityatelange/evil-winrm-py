@@ -1817,12 +1817,25 @@ def interactive_shell(r_pool: RunspacePool) -> None:
 
 
 # --- Main Function ---
-def main():
-    print("""          _ _            _                             
+def print_banner() -> None:
+    """Prints the ASCII logo, version, and a credit line.
+
+    Called after argument parsing so --no-banner can suppress it and
+    --no-colors has already taken effect (GREY/RESET are set accordingly).
+    """
+    print("""          _ _            _
   _____ _(_| |_____ __ _(_)_ _  _ _ _ __ ___ _ __ _  _ 
  / -_\\ V | | |___\\ V  V | | ' \\| '_| '  |___| '_ | || |
  \\___|\\_/|_|_|    \\_/\\_/|_|_||_|_| |_|_|_|  | .__/\\_, |
-                                            |_|   |__/  v{}\n""".format(__version__))
+                                            |_|   |__/  v{}""".format(__version__))
+    print(
+        GREY
+        + "  github.com/adityatelange/evil-winrm-py\n"
+        + RESET
+    )
+
+
+def main():
     parser = argparse.ArgumentParser(
         epilog="For more information about this project, visit https://github.com/adityatelange/evil-winrm-py"
         "\nFor user guide, visit https://github.com/adityatelange/evil-winrm-py/blob/main/docs/usage.md",
@@ -1881,6 +1894,9 @@ def main():
     parser.add_argument("--debug", action="store_true", help="enable debug logging")
     parser.add_argument("--no-colors", action="store_true", help="disable colors")
     parser.add_argument(
+        "--no-banner", action="store_true", help="do not print the startup banner"
+    )
+    parser.add_argument(
         "--version", action="version", version=__version__, help="show version"
     )
     if is_mcp_available:
@@ -1922,6 +1938,10 @@ def main():
     if args.no_colors or os.environ.get("NO_COLOR"):
         global RESET, RED, GREEN, YELLOW, BLUE, MAGENTA, CYAN, GREY, BOLD
         RESET = RED = GREEN = YELLOW = BLUE = MAGENTA = CYAN = GREY = BOLD = ""
+
+    # Printed after parsing so --no-banner suppresses it and --no-colors is honored.
+    if not args.no_banner:
+        print_banner()
 
     if args.cert_pem or args.priv_key_pem:
         auth = "certificate"
