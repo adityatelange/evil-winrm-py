@@ -663,7 +663,9 @@ class CommandPathCompleter(Completer):
 
         actual_command_name = command_typed_part.strip().lower()
 
-        args = quoted_command_split(path_typed_segment.strip())
+        # Keep the quote characters so start_position sizing below matches the
+        # raw typed text; the branches strip them before computing suggestions.
+        args = quoted_command_split(path_typed_segment.strip(), strip_quotes=False)
 
         suggestions = []
         is_remote = False  # Remote suggestions are bare names; local are full paths
@@ -973,35 +975,55 @@ def get_ps_script(script_name: str) -> str:
         return ""
 
 
-def quoted_command_split(command: str) -> list[str]:
+def quoted_command_split(command: str, strip_quotes: bool = True) -> list[str]:
     """
-    Splits a command string into parts, respecting quoted strings.
-    This is useful for handling paths with spaces or special characters.
-    """
-    actual_command_parts = []
-    continuation = False
-    cursor = 0
+    Splits a command string into tokens, respecting both double- and single-
+    quoted spans so paths containing spaces stay intact.
 
-    command_parts = command.split(" ")
-    for part in command_parts:
-        if not part:
-            continue
-        if continuation:
-            actual_command_parts[cursor] = actual_command_parts[cursor] + " " + part
-            if part.endswith('"'):
-                continuation = False
-                cursor += 1
-        else:
-            if part.startswith('"'):
-                actual_command_parts += [part]
-                continuation = True
-            elif part.find('"') != -1:
-                # #TODO: decide later how to handle this case
-                pass
+    A quote groups the characters up to its matching quote; whitespace outside
+    of quotes separates tokens. An unterminated final quote is tolerated (the
+    rest of the line becomes a single token), so this is safe to call on the
+    partially-typed input seen during tab completion.
+
+    By default (``strip_quotes=True``) the surrounding quotes are removed from
+    each returned token, which is what command dispatch wants. Pass
+    ``strip_quotes=False`` to keep the quote characters in place (used by the
+    completer, which needs the raw typed length to position completions).
+    """
+    tokens = []
+    current = ""  # characters collected for the token in progress
+    in_token = False  # whether a token is currently being built
+    quote = ""  # the active quote char ('"' or "'"), or "" when outside quotes
+
+    for ch in command:
+        if quote:
+            # Inside a quoted span: the matching quote closes it; anything else
+            # (including spaces) is literal.
+            if ch == quote:
+                quote = ""
+                if not strip_quotes:
+                    current += ch
             else:
-                actual_command_parts += [part]
-                cursor += 1
-    return actual_command_parts
+                current += ch
+        elif ch in ('"', "'"):
+            # Opening quote: begin (or continue) a token and enter quoted mode.
+            in_token = True
+            quote = ch
+            if not strip_quotes:
+                current += ch
+        elif ch == " ":
+            # Unquoted whitespace ends the current token, if any.
+            if in_token:
+                tokens.append(current)
+                current = ""
+                in_token = False
+        else:
+            in_token = True
+            current += ch
+
+    if in_token:
+        tokens.append(current)
+    return tokens
 
 
 def download_file(r_pool: RunspacePool, remote_path: str, local_path: str) -> None:
@@ -1393,9 +1415,10 @@ def load_dll(r_pool: RunspacePool, local_path: str) -> None:
             ps.stop()
 
 
-def run_exe(r_pool: RunspacePool, local_path: str, args: str = "") -> None:
+def run_exe(r_pool: RunspacePool, local_path: str, args: list[str] = None) -> None:
     """Uploads in-memory and runs a local executable on the remote host."""
     ps = PowerShell(r_pool)
+    args = args or []  # No arguments -> empty array, not a single empty string
     file_path = Path(local_path)
     file_size = file_path.stat().st_size
     print(
@@ -1410,7 +1433,7 @@ def run_exe(r_pool: RunspacePool, local_path: str, args: str = "") -> None:
         script = get_ps_script("exec.ps1")
         ps.add_script(script)
         ps.add_parameter("Base64Exe", base64_exe)
-        ps.add_parameter("Args", args.split(" "))
+        ps.add_parameter("Args", args)
         ps.begin_invoke()
 
         cursor = 0
@@ -1673,7 +1696,10 @@ def interactive_shell(r_pool: RunspacePool) -> None:
                     )
                     continue
 
-                args = " ".join(command_parts[2:]) if len(command_parts) > 2 else ""
+                # Pass the already-split argument tokens through unchanged so
+                # quoted arguments (e.g. "a b") stay intact instead of being
+                # re-split on spaces.
+                args = command_parts[2:]
 
                 run_exe(r_pool, local_path, args)
                 continue
