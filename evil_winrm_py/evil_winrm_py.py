@@ -448,6 +448,21 @@ def get_directory_and_partial_name(text: str, sep: str) -> tuple[str, str]:
     return directory_prefix, partial_name
 
 
+def strip_surrounding_quote(text: str) -> str:
+    """
+    Removes an opening quote (either ' or ") from a partially-typed path so it
+    can be matched against the filesystem. The raw text (with quote) is kept by
+    the caller for completion start_position sizing; only the value used to
+    search is unquoted. A matching closing quote, if present, is dropped too.
+    """
+    if text[:1] in ('"', "'"):
+        quote = text[0]
+        text = text[1:]
+        if text.endswith(quote):
+            text = text[:-1]
+    return text
+
+
 def _ps_single_quote(value: str) -> str:
     """Wraps a value in single quotes for PowerShell, escaping embedded quotes."""
     escaped = value.replace("'", "''")
@@ -600,12 +615,8 @@ class CommandPathCompleter(Completer):
 
         # Handle .\name or ./name as first-token paths (run from current remote directory)
         if command_typed_part.startswith(".\\") or command_typed_part.startswith("./"):
-            path_being_completed = command_typed_part
-            # strip surrounding quotes if any
-            if path_being_completed.startswith('"') and path_being_completed.endswith(
-                '"'
-            ):
-                path_being_completed = path_being_completed.strip('"')
+            # strip a surrounding quote if any
+            path_being_completed = strip_surrounding_quote(command_typed_part)
             directory_prefix, partial_name = get_directory_and_partial_name(
                 path_being_completed, sep="\\"
             )
@@ -700,10 +711,9 @@ class CommandPathCompleter(Completer):
                 else:
                     # Still completing the 1st argument (local_path), e.g., "upload arg1"
                     current_arg_text_being_completed = path_being_completed = args[0]
-                    if path_being_completed.startswith('"'):
-                        path_being_completed = current_arg_text_being_completed.strip(
-                            '"'
-                        )
+                    path_being_completed = strip_surrounding_quote(
+                        current_arg_text_being_completed
+                    )
                     directory_prefix, partial_name = get_directory_and_partial_name(
                         path_being_completed, sep=os.sep
                     )
@@ -719,10 +729,9 @@ class CommandPathCompleter(Completer):
                 else:
                     # Completing the 2nd argument (remote_path), e.g., "upload local_path arg2"
                     current_arg_text_being_completed = path_being_completed = args[1]
-                    if path_being_completed.startswith('"'):
-                        path_being_completed = current_arg_text_being_completed.strip(
-                            '"'
-                        )
+                    path_being_completed = strip_surrounding_quote(
+                        current_arg_text_being_completed
+                    )
                     directory_prefix, partial_name = get_directory_and_partial_name(
                         path_being_completed, sep="\\"
                     )
@@ -762,10 +771,9 @@ class CommandPathCompleter(Completer):
                 else:
                     # Still completing 1st arg (remote_path)
                     current_arg_text_being_completed = path_being_completed = args[0]
-                    if path_being_completed.startswith('"'):
-                        path_being_completed = current_arg_text_being_completed.strip(
-                            '"'
-                        )
+                    path_being_completed = strip_surrounding_quote(
+                        current_arg_text_being_completed
+                    )
                     directory_prefix, partial_name = get_directory_and_partial_name(
                         path_being_completed, sep="\\"
                     )
@@ -782,10 +790,9 @@ class CommandPathCompleter(Completer):
                 else:
                     # Completing 2nd arg (local_path)
                     current_arg_text_being_completed = path_being_completed = args[1]
-                    if path_being_completed.startswith('"'):
-                        path_being_completed = current_arg_text_being_completed.strip(
-                            '"'
-                        )
+                    path_being_completed = strip_surrounding_quote(
+                        current_arg_text_being_completed
+                    )
                     directory_prefix, partial_name = get_directory_and_partial_name(
                         path_being_completed, sep=os.sep
                     )
@@ -823,10 +830,9 @@ class CommandPathCompleter(Completer):
                 else:
                     # Still completing the 1st argument (local_path)
                     current_arg_text_being_completed = path_being_completed = args[0]
-                    if path_being_completed.startswith('"'):
-                        path_being_completed = current_arg_text_being_completed.strip(
-                            '"'
-                        )
+                    path_being_completed = strip_surrounding_quote(
+                        current_arg_text_being_completed
+                    )
                     directory_prefix, partial_name = get_directory_and_partial_name(
                         path_being_completed, sep=os.sep
                     )
@@ -864,10 +870,9 @@ class CommandPathCompleter(Completer):
                 else:
                     # Still completing the 1st argument (local_path)
                     current_arg_text_being_completed = path_being_completed = args[0]
-                    if path_being_completed.startswith('"'):
-                        path_being_completed = current_arg_text_being_completed.strip(
-                            '"'
-                        )
+                    path_being_completed = strip_surrounding_quote(
+                        current_arg_text_being_completed
+                    )
                     directory_prefix, partial_name = get_directory_and_partial_name(
                         path_being_completed, sep=os.sep
                     )
@@ -905,10 +910,9 @@ class CommandPathCompleter(Completer):
                 else:
                     # Still completing the 1st argument (local_path)
                     current_arg_text_being_completed = path_being_completed = args[0]
-                    if path_being_completed.startswith('"'):
-                        path_being_completed = current_arg_text_being_completed.strip(
-                            '"'
-                        )
+                    path_being_completed = strip_surrounding_quote(
+                        current_arg_text_being_completed
+                    )
                     directory_prefix, partial_name = get_directory_and_partial_name(
                         path_being_completed, sep=os.sep
                     )
@@ -922,10 +926,8 @@ class CommandPathCompleter(Completer):
             if actual_command_name == "cd":
                 dirs_only = True
 
-            current_arg_text_being_completed = path_being_completed = path_typed_segment
-
-            if path_being_completed.startswith('"'):
-                path_being_completed = current_arg_text_being_completed.strip('"')
+            current_arg_text_being_completed = path_typed_segment
+            path_being_completed = strip_surrounding_quote(path_typed_segment)
 
             directory_prefix, partial_name = get_directory_and_partial_name(
                 path_being_completed, sep="\\"
