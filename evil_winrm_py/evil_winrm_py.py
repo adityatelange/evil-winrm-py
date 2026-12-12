@@ -997,10 +997,14 @@ def quoted_command_split(command: str, strip_quotes: bool = True) -> list[str]:
     Splits a command string into tokens, respecting both double- and single-
     quoted spans so paths containing spaces stay intact.
 
-    A quote groups the characters up to its matching quote; whitespace outside
-    of quotes separates tokens. An unterminated final quote is tolerated (the
-    rest of the line becomes a single token), so this is safe to call on the
-    partially-typed input seen during tab completion.
+    A quote opens a span when it starts a token, or when a matching closing
+    quote exists later in the line; otherwise it is a literal character, so
+    unquoted ``don't`` and ``O'Brien`` survive intact. An unterminated quote at
+    the start of a token swallows the rest of the line, which is what
+    partially-typed input looks like during tab completion. A doubled quote
+    inside a span is a literal quote (PowerShell style, 'it''s' -> it's).
+
+    Whitespace outside of quotes separates tokens.
 
     By default (``strip_quotes=True``) the surrounding quotes are removed from
     each returned token, which is what command dispatch wants. Pass
@@ -1010,33 +1014,60 @@ def quoted_command_split(command: str, strip_quotes: bool = True) -> list[str]:
     tokens = []
     current = ""  # characters collected for the token in progress
     in_token = False  # whether a token is currently being built
-    quote = ""  # the active quote char ('"' or "'"), or "" when outside quotes
+    i, n = 0, len(command)
 
-    for ch in command:
-        if quote:
-            # Inside a quoted span: the matching quote closes it; anything else
-            # (including spaces) is literal.
-            if ch == quote:
-                quote = ""
-                if not strip_quotes:
-                    current += ch
-            else:
-                current += ch
-        elif ch in ('"', "'"):
-            # Opening quote: begin (or continue) a token and enter quoted mode.
+    def closing_quote(start: int) -> int:
+        """
+        Index of the quote that closes the span opened at `start`, or -1 when
+        the span runs to the end of the input. A doubled quote is a literal
+        quote, so it is skipped as a pair while scanning.
+        """
+        q = command[start]
+        j = start + 1
+        while j < n:
+            if command[j] == q:
+                if j + 1 < n and command[j + 1] == q:
+                    j += 2
+                    continue
+                return j
+            j += 1
+        return -1
+
+    while i < n:
+        ch = command[i]
+        if ch in ('"', "'"):
+            close = closing_quote(i)
+            if not in_token or close != -1:
+                in_token = True
+                start = i + 1
+                if close == -1:
+                    # Unterminated span at a token start: take the rest of the
+                    # line as one token (partially-typed completion input).
+                    body = command[start:]
+                    current += body if strip_quotes else ch + body
+                    i = n
+                    continue
+                raw = command[start:close]
+                current += raw.replace(ch + ch, ch) if strip_quotes else ch + raw + ch
+                i = close + 1
+                continue
+            # Quote in the middle of an unquoted token without a match, e.g.
+            # the apostrophe in "don't": keep it as a literal character.
+            current += ch
             in_token = True
-            quote = ch
-            if not strip_quotes:
-                current += ch
-        elif ch == " ":
+            i += 1
+            continue
+        if ch == " ":
             # Unquoted whitespace ends the current token, if any.
             if in_token:
                 tokens.append(current)
                 current = ""
                 in_token = False
-        else:
-            in_token = True
-            current += ch
+            i += 1
+            continue
+        in_token = True
+        current += ch
+        i += 1
 
     if in_token:
         tokens.append(current)
