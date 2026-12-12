@@ -1848,32 +1848,44 @@ def generate_completion(parser: argparse.ArgumentParser, shell: str) -> str:
 
     The option names are read from the live parser, so the script always
     matches the flags actually available in this build (e.g. the Kerberos and
-    MCP flags appear only when their optional dependencies are installed). This
-    completes option names; arguments fall back to the shell's default (file)
-    completion.
+    MCP flags appear only when their optional dependencies are installed).
+
+    evil-winrm-py takes no positional arguments, so a bare word completes to
+    nothing; only the value of a flag that takes a local file path (the PEM
+    options) completes to filenames.
     """
     # Collect every option string (-i, --ip, ...) except the completions flag
     # itself, which is not useful to re-complete.
     options = []
+    file_flags = []  # options whose value is a local file path (PEM files)
     for action in parser._actions:
         for opt in action.option_strings:
-            if opt != "--completions":
-                options.append(opt)
+            if opt == "--completions":
+                continue
+            options.append(opt)
+            # --cert-pem / --priv-key-pem take a local file path.
+            if "pem" in opt:
+                file_flags.append(opt)
     options = sorted(set(options))
     words = " ".join(options)
 
     if shell == "bash":
         names = " ".join(COMPLETION_COMMANDS)
+        file_flag_words = " ".join(sorted(set(file_flags)))
         return (
             "# bash completion for evil-winrm-py\n"
             "_evil_winrm_py() {\n"
             '    local cur="${COMP_WORDS[COMP_CWORD]}"\n'
+            '    local prev="${COMP_WORDS[COMP_CWORD-1]}"\n'
             f'    local opts="{words}"\n'
-            '    if [[ "$cur" == -* ]]; then\n'
-            '        COMPREPLY=( $(compgen -W "$opts" -- "$cur") )\n'
+            f'    local file_flags="{file_flag_words}"\n'
+            "    # Complete filenames only for the value of a PEM-path flag.\n"
+            '    if [[ " $file_flags " == *" $prev "* ]]; then\n'
+            '        COMPREPLY=( $(compgen -f -- "$cur") )\n'
             "        return 0\n"
             "    fi\n"
-            "    COMPREPLY=( $(compgen -f -- \"$cur\") )\n"
+            "    # Otherwise only options complete; there are no positional args.\n"
+            '    COMPREPLY=( $(compgen -W "$opts" -- "$cur") )\n'
             "    return 0\n"
             "}\n"
             f"complete -F _evil_winrm_py {names}\n"
@@ -1890,19 +1902,23 @@ def generate_completion(parser: argparse.ArgumentParser, shell: str) -> str:
                 action, (argparse._StoreTrueAction, argparse._StoreFalseAction)
             ) and action.const is None
             for opt in action.option_strings:
-                if takes_value:
-                    spec_lines.append(f"        '{opt}=[{desc}]:value:'")
-                else:
+                if not takes_value:
                     spec_lines.append(f"        '{opt}[{desc}]'")
+                elif opt in file_flags:
+                    # PEM-path flags complete to filenames.
+                    spec_lines.append(f"        '{opt}=[{desc}]:file:_files'")
+                else:
+                    spec_lines.append(f"        '{opt}=[{desc}]:value:'")
         specs = " \\\n".join(spec_lines)
         names = " ".join(COMPLETION_COMMANDS)
+        # No trailing '*:file:_files': evil-winrm-py takes no positional args,
+        # so only PEM-flag values complete to filenames.
         return (
             "#compdef {names}\n"
             "# zsh completion for evil-winrm-py\n"
             "_evil_winrm_py() {{\n"
             "    _arguments \\\n"
-            "{specs} \\\n"
-            "        '*:file:_files'\n"
+            "{specs}\n"
             "}}\n"
             "compdef _evil_winrm_py {names}\n"
         ).format(names=names, specs=specs)
