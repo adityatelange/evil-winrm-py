@@ -1804,6 +1804,11 @@ def interactive_shell(r_pool: RunspacePool) -> None:
             continue  # Allow user to continue or type exit
         except EOFError:
             return  # Exit on Ctrl+D
+        except Exception as e:
+            # Never let a single bad command take the whole session down.
+            print(RED + f"[-] {type(e).__name__}: {e}" + RESET)
+            log.exception("Unhandled error in interactive shell")
+            continue
 
 
 # --- Main Function ---
