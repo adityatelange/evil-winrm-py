@@ -129,7 +129,7 @@ evil-winrm-py -i <IP> -u <USERNAME> -p <PASSWORD> --port <PORT>
 
 ### Pivoting Through a Proxy (SOCKS5 / HTTP)
 
-evil-winrm-py has no built-in proxy flag, and does not need one. Because it runs under a dynamically-linked Python interpreter (unlike a static Go/Rust binary, where `LD_PRELOAD` has no effect), you can route all of its traffic through an existing SOCKS5 or HTTP proxy with [`proxychains`](https://github.com/rofl0r/proxychains-ng) — useful for pivoting through a compromised host.
+evil-winrm-py has no built-in proxy flag, and does not need one. Because it runs under a dynamically-linked Python interpreter (unlike a static Go/Rust binary, where `LD_PRELOAD` has no effect), you can route all of its traffic through an existing SOCKS5 or HTTP proxy with [`proxychains`](https://github.com/rofl0r/proxychains-ng). This is useful for pivoting through a compromised host.
 
 Point `proxychains` at your proxy in its config (e.g. `/etc/proxychains4.conf`):
 

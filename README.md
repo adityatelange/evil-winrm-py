@@ -57,6 +57,10 @@ Includes support for:
 
 Detailed documentation can be found in the [docs](https://github.com/adityatelange/evil-winrm-py/blob/main/docs) directory.
 
+### Design notes
+
+**No hardcoded AMSI/ETW/CLM bypass is shipped, by design.** A static, baked-in bypass is the single most heavily signatured artifact in offensive tooling: it makes every user of the tool trivially fingerprintable, is the first thing to get burned, and needs constant chasing as these techniques are patched quickly. The static bypasses baked into similar tools tend to stop working on up-to-date Windows. Instead, operators bring their own current bypass or payload and run it through `loadps` / `runps`, keeping the technique under their control and the tool clean by default. See [discussion #17](https://github.com/adityatelange/evil-winrm-py/discussions/17) for the full rationale.
+
 ## Installation
 
 #### Installation of Kerberos prerequisites on Linux
