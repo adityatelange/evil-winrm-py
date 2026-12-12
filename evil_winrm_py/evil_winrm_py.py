@@ -1212,10 +1212,9 @@ def upload_file(r_pool: RunspacePool, local_path: str, remote_path: str) -> None
                     if ps.streams.error:
                         for error in ps.streams.error:
                             print(error)
-                if chunk_type == 3:
-                    pbar.update(file_size)
-                else:
-                    pbar.update(chunk_size_bytes)
+                # Advance by this chunk's actual size so the final (partial)
+                # chunk does not over-count the bar.
+                pbar.update(len(chunk))
             pbar.close()
 
             # Verify the downloaded file's hash
