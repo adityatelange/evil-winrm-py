@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="917" viewBox="0 0 980 917" font-family="'DejaVu Sans Mono',monospace">
+<rect x="0.5" y="0.5" width="979" height="916" rx="12" fill="#0d1117"/>
+<rect x="0.5" y="0.5" width="979" height="916" rx="12" fill="none" stroke="#30363d" stroke-width="1"/>
+<text x="30.5" y="34.5" font-size="14" xml:space="preserve"><tspan fill="#56d364" font-weight="bold">❯ </tspan><tspan fill="#e6edf3" font-weight="bold">evil-winrm-py -h</tspan></text>
+<text x="30.5" y="56.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">usage: evil-winrm-py [-h] [-i IP] [-u USER] [-p PASSWORD] [-H HASH] [-c CONFIGURATION_NAME]</tspan></text>
+<text x="30.5" y="78.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">                     [--priv-key-pem PRIV_KEY_PEM] [--cert-pem CERT_PEM] [--uri URI] [--ua UA] [--port PORT]</tspan></text>
+<text x="30.5" y="100.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">                     [--spn-prefix SPN_PREFIX] [--spn-hostname SPN_HOSTNAME] [-k] [--no-pass] [--ssl] [--log]</tspan></text>
+<text x="30.5" y="122.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">                     [--debug] [--no-colors] [--no-banner] [--version] [--mcp] [--mcp-port MCP_PORT]</tspan></text>
+<text x="30.5" y="144.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">                     [--mcp-host MCP_HOST]</tspan></text>
+<text x="30.5" y="188.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">options:</tspan></text>
+<text x="30.5" y="210.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  -h, --help            show this help message and exit</tspan></text>
+<text x="30.5" y="232.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  -i IP, --ip IP        remote host IP or hostname</tspan></text>
+<text x="30.5" y="254.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  -u USER, --user USER  username</tspan></text>
+<text x="30.5" y="276.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  -p PASSWORD, --password PASSWORD</tspan></text>
+<text x="30.5" y="298.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">                        password</tspan></text>
+<text x="30.5" y="320.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  -H HASH, --hash HASH  nthash</tspan></text>
+<text x="30.5" y="342.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  -c CONFIGURATION_NAME, --configuration-name CONFIGURATION_NAME</tspan></text>
+<text x="30.5" y="364.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">                        session configuration (JEA endpoint) to connect to (default: Microsoft.PowerShell)</tspan></text>
+<text x="30.5" y="386.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  --priv-key-pem PRIV_KEY_PEM</tspan></text>
+<text x="30.5" y="408.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">                        local path to private key PEM file</tspan></text>
+<text x="30.5" y="430.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  --cert-pem CERT_PEM   local path to certificate PEM file</tspan></text>
+<text x="30.5" y="452.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  --uri URI             wsman URI (default: /wsman)</tspan></text>
+<text x="30.5" y="474.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  --ua UA               user agent for the WinRM client (default: &quot;Microsoft WinRM Client&quot;)</tspan></text>
+<text x="30.5" y="496.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  --port PORT           remote host port (default 5985)</tspan></text>
+<text x="30.5" y="518.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  --spn-prefix SPN_PREFIX</tspan></text>
+<text x="30.5" y="540.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">                        specify spn prefix</tspan></text>
+<text x="30.5" y="562.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  --spn-hostname SPN_HOSTNAME</tspan></text>
+<text x="30.5" y="584.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">                        specify spn hostname</tspan></text>
+<text x="30.5" y="606.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  -k, --kerberos        use kerberos authentication</tspan></text>
+<text x="30.5" y="628.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  --no-pass             do not prompt for password</tspan></text>
+<text x="30.5" y="650.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  --ssl                 use ssl</tspan></text>
+<text x="30.5" y="672.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  --log                 log session to file</tspan></text>
+<text x="30.5" y="694.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  --debug               enable debug logging</tspan></text>
+<text x="30.5" y="716.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  --no-colors           disable colors</tspan></text>
+<text x="30.5" y="738.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  --no-banner           do not print the startup banner</tspan></text>
+<text x="30.5" y="760.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  --version             show version</tspan></text>
+<text x="30.5" y="782.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  --mcp                 start MCP server in streamable HTTP mode</tspan></text>
+<text x="30.5" y="804.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  --mcp-port MCP_PORT   port for MCP streamable HTTP mode (default 8000)</tspan></text>
+<text x="30.5" y="826.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">  --mcp-host MCP_HOST   host for MCP streamable HTTP mode (default 127.0.0.1)</tspan></text>
+<text x="30.5" y="870.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">For more information about this project, visit </tspan><tspan fill="#58a6ff">https://github.com/adityatelange/evil-winrm-py</tspan></text>
+<text x="30.5" y="892.5" font-size="14" xml:space="preserve"><tspan fill="#c9d1d9">For user guide, visit </tspan><tspan fill="#58a6ff">https://github.com/adityatelange/evil-winrm-py/blob/main/docs/usage.md</tspan></text>
+</svg>
