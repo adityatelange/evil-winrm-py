@@ -1252,7 +1252,7 @@ def _read_text_auto_encoding(path) -> str:
     """
     Reads file with enc utf-8-sig, utf-8, utf-16, and latin-1.
     Tries multiple encodings to read the file and returns the content as a string.
-    Raises UnicodeDecodeError/Exception if all encodings fail.
+    Raises UnicodeError (or the underlying OSError) if all encodings fail.
     """
     text_file_encodings = ["utf-8-sig", "utf-8", "utf-16", "latin-1"]
     for enc in text_file_encodings:
@@ -1263,9 +1263,7 @@ def _read_text_auto_encoding(path) -> str:
             return text
         except UnicodeDecodeError:
             continue
-        except Exception as e:
-            raise
-    raise UnicodeDecodeError("All preferred encodings failed for file: {}".format(path))
+    raise UnicodeError("All preferred encodings failed for file: {}".format(path))
 
 
 def load_ps(r_pool: RunspacePool, local_path: str):
