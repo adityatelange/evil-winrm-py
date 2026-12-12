@@ -35,7 +35,7 @@ setup(
             "pypsrp[kerberos]==0.8.1",
         ],
         "mcp": [
-            "mcp==2.2.0",
+            "mcp==2.3.0",
         ],
     },
     python_requires=">=3.10",
