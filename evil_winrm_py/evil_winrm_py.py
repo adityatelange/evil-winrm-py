@@ -1544,12 +1544,8 @@ def interactive_shell(r_pool: RunspacePool) -> None:
                         RED + "[-] Usage: download <remote_path> [local_path]" + RESET
                     )
                     continue
-                remote_path = command_parts[1].strip('"')
-                local_path = (
-                    command_parts[2].strip('"').strip("'")
-                    if len(command_parts) >= 3
-                    else "."
-                )
+                remote_path = command_parts[1]
+                local_path = command_parts[2] if len(command_parts) >= 3 else "."
 
                 remote_file, streams, had_errors = run_ps_cmd(
                     r_pool, f"(Resolve-Path -Path '{remote_path}').Path"
@@ -1580,10 +1576,8 @@ def interactive_shell(r_pool: RunspacePool) -> None:
                 if len(command_parts) < 2:
                     print(RED + "[-] Usage: upload <local_path> [remote_path]" + RESET)
                     continue
-                local_path = command_parts[1].strip('"').strip("'")
-                remote_path = (
-                    command_parts[2].strip('"') if len(command_parts) >= 3 else "."
-                )
+                local_path = command_parts[1]
+                remote_path = command_parts[2] if len(command_parts) >= 3 else "."
 
                 if not Path(local_path).expanduser().exists():
                     print(
@@ -1613,7 +1607,7 @@ def interactive_shell(r_pool: RunspacePool) -> None:
                 if len(command_parts) < 2:
                     print(RED + "[-] Usage: loadps <local_path>" + RESET)
                     continue
-                local_path = command_parts[1].strip('"')
+                local_path = command_parts[1]
                 local_path = Path(local_path).expanduser().resolve()
 
                 if not local_path.exists():
@@ -1638,7 +1632,7 @@ def interactive_shell(r_pool: RunspacePool) -> None:
                 if len(command_parts) < 2:
                     print(RED + "[-] Usage: runps <local_path>" + RESET)
                     continue
-                local_path = command_parts[1].strip('"')
+                local_path = command_parts[1]
                 local_path = Path(local_path).expanduser().resolve()
 
                 if not local_path.exists():
@@ -1663,7 +1657,7 @@ def interactive_shell(r_pool: RunspacePool) -> None:
                 if len(command_parts) < 2:
                     print(RED + "[-] Usage: loaddll <local_path>" + RESET)
                     continue
-                local_path = command_parts[1].strip('"')
+                local_path = command_parts[1]
                 local_path = Path(local_path).expanduser().resolve()
 
                 if not local_path.exists():
@@ -1683,7 +1677,7 @@ def interactive_shell(r_pool: RunspacePool) -> None:
                 if len(command_parts) < 2:
                     print(RED + "[-] Usage: runexe <local_path> [args]" + RESET)
                     continue
-                local_path = command_parts[1].strip('"')
+                local_path = command_parts[1]
                 local_path = Path(local_path).expanduser().resolve()
 
                 if not local_path.exists():
