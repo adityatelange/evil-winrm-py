@@ -1135,7 +1135,8 @@ def upload_file(r_pool: RunspacePool, local_path: str, remote_path: str) -> None
     with open(local_path, "rb") as bin:
         file_size = Path(local_path).stat().st_size
         chunk_size_bytes = 65536  # 64 KB
-        total_chunks = (file_size + chunk_size_bytes - 1) // chunk_size_bytes
+        # At least one chunk, so a 0-byte file is still created on the remote.
+        total_chunks = max(1, (file_size + chunk_size_bytes - 1) // chunk_size_bytes)
         metadata = {"FileHash": ""}  # Declare a psuedo metadata
 
         pbar = tqdm(
@@ -1154,12 +1155,13 @@ def upload_file(r_pool: RunspacePool, local_path: str, remote_path: str) -> None
                 bin.seek(start_offset)
                 chunk = bin.read(chunk_size_bytes)
 
-                if not chunk:  # End of file
+                if not chunk and i > 0:  # End of file (but still send an empty file)
                     break
 
-                elif total_chunks == 1:
+                if total_chunks == 1:
                     # Only chunk: create the file and finalize (hash + move) in
-                    # one step, regardless of whether it fills a full 64 KB.
+                    # one step, regardless of whether it fills a full 64 KB (or
+                    # is empty, so a 0-byte file is created too).
                     chunk_type = 3
                 elif i == 0:
                     chunk_type = 0  # First chunk, tells PS script to create file
