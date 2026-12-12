@@ -1414,7 +1414,9 @@ def load_dll(r_pool: RunspacePool, local_path: str) -> None:
                 log.error("\tCategoryInfo: {}".format(error.message))
                 log.error("\tFullyQualifiedErrorId: {}".format(error.fq_error))
         else:
-            print(GREEN + f"[+] DLL '{name}' loaded successfully." + RESET)
+            # Fall back to the local file name if the remote never reported one.
+            loaded_name = name or Path(local_path).name
+            print(GREEN + f"[+] DLL '{loaded_name}' loaded successfully." + RESET)
             log.info(f"DLL '{local_path}' loaded successfully.")
     except KeyboardInterrupt:
         if ps.state == PSInvocationState.RUNNING:
