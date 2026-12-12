@@ -1628,9 +1628,11 @@ def interactive_shell(r_pool: RunspacePool) -> None:
                 local_path = command_parts[1]
                 remote_path = command_parts[2] if len(command_parts) >= 3 else "."
 
-                if not Path(local_path).expanduser().exists():
+                if not Path(local_path).expanduser().is_file():
                     print(
-                        RED + f"[-] Local file '{local_path}' does not exist." + RESET
+                        RED
+                        + f"[-] Local file '{local_path}' does not exist or is not a regular file."
+                        + RESET
                     )
                     continue
 
