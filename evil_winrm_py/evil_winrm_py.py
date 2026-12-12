@@ -1036,46 +1036,48 @@ def download_file(r_pool: RunspacePool, remote_path: str, local_path: str) -> No
     ts = int(time.time())
     tmp_file_path = Path(tempfile.gettempdir()) / f"evil-winrm-py.file_{ts}.tmp"
 
+    metadata = {}
+    pbar = None  # Created once the Metadata line (with FileSize) arrives
+
     try:
         # Create a temporary file to store the downloaded data
         with open(tmp_file_path, "ab+") as bin:
             cursor = 0
-            metadata = {}
             while ps.state == PSInvocationState.RUNNING:
                 with DelayedKeyboardInterrupt():
                     ps.poll_invoke()
                 output = ps.output
-                if cursor == 0:
-                    line = json.loads(output[0])
-                    if line["Type"] == "Error":
-                        print(RED + f"[-] Error: {line['Message']}" + RESET)
-                        log.error(f"Error: {line['Message']}")
-                        return
-                    elif line["Type"] == "Metadata":
-                        metadata = line
-                    pbar = tqdm(
-                        total=metadata["FileSize"],
-                        unit="B",
-                        unit_scale=True,
-                        unit_divisor=1024,
-                        desc=f"Downloading {remote_path}",
-                        dynamic_ncols=True,
-                        mininterval=0.1,
-                    )
+                # The remote may still be RUNNING without having emitted any
+                # output yet; wait for the next poll instead of indexing [].
                 for line in output[cursor:]:
                     line = json.loads(line)
-                    if line["Type"] == "Chunk":
+                    if line["Type"] == "Metadata":
+                        metadata = line
+                        pbar = tqdm(
+                            total=metadata.get("FileSize"),
+                            unit="B",
+                            unit_scale=True,
+                            unit_divisor=1024,
+                            desc=f"Downloading {remote_path}",
+                            dynamic_ncols=True,
+                            mininterval=0.1,
+                        )
+                    elif line["Type"] == "Chunk":
                         Base64Data = line["Base64Data"]
                         chunk = base64.b64decode(Base64Data)
                         bin.write(chunk)
-                        pbar.update(metadata["ChunkSize"])
-                    if line["Type"] == "Error":
+                        if pbar is not None:
+                            # Advance by the actual chunk length; the remote
+                            # reports a fixed ChunkSize, so the final (partial)
+                            # chunk would otherwise over-count the bar.
+                            pbar.update(len(chunk))
+                    elif line["Type"] == "Error":
                         print(RED + f"[-] Error: {line['Message']}" + RESET)
                         log.error(f"Error: {line['Message']}")
                         return
                 cursor = len(output)
-            pbar.close()
-            bin.close()
+            if pbar is not None:
+                pbar.close()
 
         if ps.had_errors:
             if ps.streams.error:
@@ -1084,7 +1086,8 @@ def download_file(r_pool: RunspacePool, remote_path: str, local_path: str) -> No
 
         # Verify the downloaded file's hash
         hexdigest = hashlib.md5(open(tmp_file_path, "rb").read()).hexdigest()
-        if metadata["FileHash"].lower() == hexdigest:
+        remote_hash = metadata.get("FileHash")
+        if remote_hash and remote_hash.lower() == hexdigest:
             # If the hash matches, rename the temporary file to the final name
             tmp_file_path = Path(tmp_file_path)
             try:
@@ -1109,7 +1112,7 @@ def download_file(r_pool: RunspacePool, remote_path: str, local_path: str) -> No
             log.error("File hash mismatch. Downloaded file may be corrupted.")
 
     except KeyboardInterrupt:
-        if "pbar" in locals() and pbar:
+        if pbar is not None:
             pbar.leave = (
                 False  # Make the progress bar disappear on close after interrupt
             )
