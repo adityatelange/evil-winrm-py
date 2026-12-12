@@ -344,6 +344,14 @@ If you want to disable colored output in the terminal, you can use the `--no-col
 evil-winrm-py -i <IP> -u <USERNAME> -p <PASSWORD> --no-colors
 ```
 
+### Hiding the Banner
+
+If you want to suppress the startup banner (the ASCII logo, version, and project link), use the `--no-banner` option. This is useful for cleaner output when scripting or capturing logs.
+
+```bash
+evil-winrm-py -i <IP> -u <USERNAME> -p <PASSWORD> --no-banner
+```
+
 ### Using No Password Prompt
 
 ```bash
