@@ -1839,11 +1839,7 @@ def print_banner() -> None:
  / -_\\ V | | |___\\ V  V | | ' \\| '_| '  |___| '_ | || |
  \\___|\\_/|_|_|    \\_/\\_/|_|_||_|_| |_|_|_|  | .__/\\_, |
                                             |_|   |__/  v{}""".format(__version__))
-    print(
-        GREY
-        + "  github.com/adityatelange/evil-winrm-py\n"
-        + RESET
-    )
+    print(GREY + "  github.com/adityatelange/evil-winrm-py\n" + RESET)
 
 
 # The command names the console_scripts entry points install (see setup.py);
@@ -1906,9 +1902,13 @@ def generate_completion(parser: argparse.ArgumentParser, shell: str) -> str:
             if not action.option_strings or "--completions" in action.option_strings:
                 continue
             desc = (action.help or "").replace("'", "'\\''").replace(":", " ")
-            takes_value = action.nargs != 0 and not isinstance(
-                action, (argparse._StoreTrueAction, argparse._StoreFalseAction)
-            ) and action.const is None
+            takes_value = (
+                action.nargs != 0
+                and not isinstance(
+                    action, (argparse._StoreTrueAction, argparse._StoreFalseAction)
+                )
+                and action.const is None
+            )
             for opt in action.option_strings:
                 if not takes_value:
                     spec_lines.append(f"        '{opt}[{desc}]'")
