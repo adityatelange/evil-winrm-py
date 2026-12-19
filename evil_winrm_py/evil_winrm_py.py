@@ -380,8 +380,13 @@ def format_ps_object(obj) -> str:
     type_names = getattr(obj, "types", None) or []
     is_type_name = not text or text in type_names
 
-    if text == "None" and getattr(obj, "property_sets", None):
-        return "\n".join(str(p) for p in obj.property_sets)
+    to_string = getattr(obj, "to_string", None)
+    if to_string is None:
+        base = [
+            str(v) for v in (getattr(obj, "property_sets", None) or []) if v is not None
+        ]
+        if base:
+            return "\n".join(base)
 
     if props and is_type_name:
         width = max(len(str(k)) for k in props)
